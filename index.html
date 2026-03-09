@@ -1,907 +1,2249 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CVpass — Corrigez votre CV en 1 clic. Décrochez vos entretiens.</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --bg:            #ffffff;
-    --bg-subtle:     #f9fafb;
-    --border:        #e5e7eb;
-    --border-strong: #d1d5db;
-    --text:          #111827;
-    --text-2:        #374151;
-    --muted:         #6b7280;
-    --muted-2:       #9ca3af;
-    --accent:        #16a34a;
-    --accent-light:  #f0fdf4;
-    --accent-border: #bbf7d0;
-    --danger:        #dc2626;
-    --danger-light:  #fef2f2;
-    --font: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
-    --shadow-sm: 0 1px 3px rgba(0,0,0,0.07);
-    --shadow:    0 4px 20px rgba(0,0,0,0.08);
-    --shadow-lg: 0 20px 60px rgba(0,0,0,0.1);
-  }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#16a34a" />
+  <meta property="og:image" content="https://cvpass.fr/og-image.png" />
+  <meta property="og:title" content="CVpass — Corrigez votre CV en 1 clic" />
+  <meta property="og:description"
+    content="L'outil qui réécrit automatiquement les points faibles de votre CV grâce à l'IA." />
+  <title>CVpass — Corrigez votre CV en 1 clic. Décrochez vos entretiens.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-subtle: #f9fafb;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --text: #111827;
+      --text-2: #374151;
+      --muted: #6b7280;
+      --muted-2: #9ca3af;
+      --accent: #16a34a;
+      --accent-light: #f0fdf4;
+      --accent-border: #bbf7d0;
+      --danger: #dc2626;
+      --danger-light: #fef2f2;
+      --font: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.07);
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.1);
+    }
 
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--font);
-    font-size: 16px;
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
-  }
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-  /* ── NAV ── */
-  nav {
-    position: sticky; top: 0; z-index: 100;
-    background: rgba(255,255,255,0.93);
-    backdrop-filter: blur(16px);
-    border-bottom: 1px solid var(--border);
-    padding: 0 40px; height: 58px;
-    display: flex; align-items: center; justify-content: space-between;
-  }
-  .logo { font-size: 18px; font-weight: 800; letter-spacing: -0.5px; color: var(--text); text-decoration: none; }
-  .logo span { color: var(--accent); }
-  .nav-right { display: flex; align-items: center; gap: 12px; }
-  .nav-link { font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none; transition: color .15s; }
-  .nav-link:hover { color: var(--text); }
+    html {
+      scroll-behavior: smooth;
+    }
 
-  /* ── BUTTONS ── */
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center;
-    font-family: var(--font); font-weight: 700; font-size: 14px;
-    padding: 9px 20px; border-radius: 8px; cursor: pointer;
-    border: none; text-decoration: none; transition: all .15s; white-space: nowrap;
-  }
-  .btn-green { background: var(--accent); color: #fff; }
-  .btn-green:hover { background: #15803d; box-shadow: 0 4px 14px rgba(22,163,74,.3); transform: translateY(-1px); }
-  .btn-lg { font-size: 15px; padding: 11px 26px; }
-  .btn-outline { background: transparent; color: var(--text-2); border: 1px solid var(--border-strong); }
-  .btn-outline:hover { background: var(--bg-subtle); }
-  .btn-full { width: 100%; font-family: var(--font); font-weight: 700; font-size: 14px; padding: 11px; border-radius: 8px; cursor: pointer; }
-  .btn-full.green { background: var(--accent); color: #fff; border: none; transition: background .15s; }
-  .btn-full.green:hover { background: #15803d; }
-  .btn-full.ghost { background: transparent; border: 1px solid var(--border-strong); color: var(--text-2); transition: background .15s; }
-  .btn-full.ghost:hover { background: var(--bg-subtle); }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
 
-  /* ── LAYOUT ── */
-  .container { max-width: 1060px; margin: 0 auto; padding: 0 40px; }
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.93);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 40px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
 
-  /* ── HERO ── */
-  .hero {
-    padding: 76px 0 68px;
-    text-align: center;
-    border-bottom: 1px solid var(--border);
-  }
-  .hero-badge {
-    display: inline-flex; align-items: center; gap: 7px;
-    background: var(--accent-light); border: 1px solid var(--accent-border);
-    color: var(--accent); font-size: 12px; font-weight: 600;
-    padding: 5px 13px; border-radius: 100px; margin-bottom: 28px;
-    letter-spacing: 0.1px;
-  }
-  .hero-badge::before { content:''; width:6px; height:6px; background:var(--accent); border-radius:50%; animation: blink 2s infinite; }
-  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+    .logo {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--text);
+      text-decoration: none;
+    }
 
-  .hero h1 {
-    font-size: clamp(38px, 5.5vw, 68px);
-    font-weight: 900; line-height: 1.06;
-    letter-spacing: -2.5px;
-    max-width: 800px; margin: 0 auto 22px;
-  }
-  .hero h1 em { font-style: normal; color: var(--accent); }
+    .logo span {
+      color: var(--accent);
+    }
 
-  /* ── DIFFERENTIATOR CALLOUT ── */
-  .diff-callout {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 18px;
-    margin-bottom: 28px;
-    font-size: 14px;
-    color: var(--text-2);
-  }
-  .diff-callout strong { color: var(--text); font-weight: 700; }
-  .diff-sep { color: var(--muted-2); }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
 
-  .hero-sub {
-    font-size: 18px; color: var(--muted);
-    max-width: 500px; margin: 0 auto 36px; line-height: 1.65;
-  }
-  .hero-form {
-    display: flex; gap: 10px; justify-content: center;
-    flex-wrap: wrap; margin-bottom: 14px;
-  }
-  .input-email {
-    font-family: var(--font); font-size: 15px; color: var(--text);
-    background: var(--bg); border: 1px solid var(--border-strong);
-    border-radius: 8px; padding: 11px 16px; outline: none; width: 288px;
-    box-shadow: var(--shadow-sm); transition: border .15s, box-shadow .15s;
-  }
-  .input-email::placeholder { color: var(--muted-2); }
-  .input-email:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(22,163,74,.1); }
-  .hero-note { font-size: 12.5px; color: var(--muted-2); }
-  .hero-note b { color: var(--muted); font-weight: 500; }
-  .success-msg { display:none; font-size:13px; font-weight:600; color:var(--accent); margin-top:14px; }
+    .nav-link {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color .15s;
+    }
 
-  /* ── VS STRIP ── */
-  .vs-strip {
-    background: var(--bg-subtle);
-    border-bottom: 1px solid var(--border);
-    padding: 16px 0;
-  }
-  .vs-inner {
-    display: flex; align-items: center; justify-content: center;
-    gap: 0; flex-wrap: wrap;
-  }
-  .vs-item {
-    display: flex; align-items: center; gap: 7px;
-    font-size: 13px; font-weight: 500; color: var(--muted);
-    padding: 8px 24px;
-    border-right: 1px solid var(--border);
-  }
-  .vs-item:last-child { border-right: none; }
-  .vs-icon { font-size: 15px; }
+    .nav-link:hover {
+      color: var(--text);
+    }
 
-  /* ── SECTION HEADERS ── */
-  .eyebrow { display:inline-block; font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--accent); margin-bottom:12px; }
-  .section-title { font-size: clamp(24px,3.5vw,38px); font-weight:800; letter-spacing:-1.2px; line-height:1.15; margin-bottom:14px; }
-  .section-sub { font-size:16px; color:var(--muted); line-height:1.65; max-width:480px; }
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font);
+      font-weight: 700;
+      font-size: 14px;
+      padding: 9px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      transition: all .15s;
+      white-space: nowrap;
+    }
 
-  /* ── THE 1-CLICK EDITOR SHOWCASE (hero feature) ── */
-  .editor-section {
-    padding: 88px 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .editor-layout {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 60px;
-    align-items: center;
-    margin-top: 52px;
-  }
-  .editor-text h2 { font-size: clamp(26px,3.2vw,36px); font-weight:800; letter-spacing:-1.2px; line-height:1.15; margin-bottom:16px; }
-  .editor-text p { font-size:15px; color:var(--muted); line-height:1.7; margin-bottom:24px; }
+    .btn-green {
+      background: var(--accent);
+      color: #fff;
+    }
 
-  .editor-points { display:flex; flex-direction:column; gap:14px; }
-  .editor-point {
-    display: flex; align-items: flex-start; gap: 12px;
-    font-size: 14px; color: var(--text-2); line-height: 1.5;
-  }
-  .point-icon {
-    width: 24px; height: 24px; background: var(--accent-light);
-    border-radius: 6px; display:flex; align-items:center; justify-content:center;
-    font-size: 13px; flex-shrink:0; margin-top:1px;
-  }
-  .editor-point strong { color: var(--text); font-weight:600; }
+    .btn-green:hover {
+      background: #15803d;
+      box-shadow: 0 4px 14px rgba(22, 163, 74, .3);
+      transform: translateY(-1px);
+    }
 
-  /* MOCK EDITOR UI */
-  .editor-mock {
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    box-shadow: var(--shadow-lg);
-    overflow: hidden;
-  }
-  .mock-bar {
-    background: var(--bg-subtle);
-    border-bottom: 1px solid var(--border);
-    padding: 12px 18px;
-    display: flex; align-items: center; justify-content: space-between;
-  }
-  .mock-dots { display:flex; gap:6px; }
-  .mock-dot { width:10px; height:10px; border-radius:50%; }
-  .dot-r { background:#ef4444; }
-  .dot-y { background:#f59e0b; }
-  .dot-g { background:#22c55e; }
-  .mock-score {
-    font-size: 13px; font-weight: 700;
-    display: flex; align-items: center; gap: 8px;
-  }
-  .score-before { color: var(--danger); text-decoration: line-through; font-weight:500; font-size:12px; }
-  .score-arrow { color: var(--muted-2); font-size:11px; }
-  .score-after { color: var(--accent); }
+    .btn-lg {
+      font-size: 15px;
+      padding: 11px 26px;
+    }
 
-  .mock-body { padding: 20px; display:flex; flex-direction:column; gap:10px; }
+    .btn-outline {
+      background: transparent;
+      color: var(--text-2);
+      border: 1px solid var(--border-strong);
+    }
 
-  .suggestion-card {
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    overflow: hidden;
-    transition: box-shadow .2s;
-  }
-  .suggestion-card:hover { box-shadow: var(--shadow); }
+    .btn-outline:hover {
+      background: var(--bg-subtle);
+    }
 
-  .sug-before {
-    padding: 11px 14px;
-    background: var(--danger-light);
-    font-size: 12.5px; color: #991b1b;
-    border-bottom: 1px solid #fecaca;
-    display: flex; gap: 8px; align-items: flex-start;
-  }
-  .sug-after {
-    padding: 11px 14px;
-    background: var(--accent-light);
-    font-size: 12.5px; color: #166534;
-    border-bottom: 1px solid var(--accent-border);
-    display: flex; gap: 8px; align-items: flex-start;
-  }
-  .sug-label {
-    font-size: 10px; font-weight:700; padding: 2px 6px;
-    border-radius: 4px; flex-shrink:0; letter-spacing:.3px; margin-top:1px;
-  }
-  .label-bad { background:#fee2e2; color:var(--danger); }
-  .label-good { background:#dcfce7; color:var(--accent); }
+    .btn-full {
+      width: 100%;
+      font-family: var(--font);
+      font-weight: 700;
+      font-size: 14px;
+      padding: 11px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
 
-  .sug-actions {
-    padding: 8px 12px;
-    display: flex; gap: 8px; align-items: center;
-    background: var(--bg);
-  }
-  .sug-accept {
-    flex: 1; padding: 7px; font-size: 12px; font-weight:700;
-    background: var(--accent); color:#fff; border:none; border-radius:6px;
-    cursor:pointer; font-family:var(--font);
-    display: flex; align-items:center; justify-content:center; gap:4px;
-  }
-  .sug-ignore {
-    padding: 7px 12px; font-size:12px; font-weight:600;
-    background: transparent; border:1px solid var(--border-strong);
-    color:var(--muted); border-radius:6px; cursor:pointer; font-family:var(--font);
-  }
-  .sug-card-pending { opacity:.55; }
+    .btn-full.green {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      transition: background .15s;
+    }
 
-  /* ── WHY DIFFERENT ── */
-  .diff-section {
-    padding: 80px 0;
-    background: var(--bg-subtle);
-    border-bottom: 1px solid var(--border);
-  }
-  .diff-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-    margin-top: 48px;
-  }
-  .diff-card {
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 28px;
-    box-shadow: var(--shadow-sm);
-    transition: box-shadow .2s, transform .2s;
-  }
-  .diff-card:hover { box-shadow: var(--shadow); transform: translateY(-3px); }
-  .diff-card.featured {
-    border-color: var(--accent);
-    border-width: 2px;
-    background: var(--accent-light);
-  }
-  .diff-icon { font-size: 24px; margin-bottom: 14px; }
-  .diff-card h3 { font-size:15px; font-weight:700; margin-bottom:8px; letter-spacing:-.2px; }
-  .diff-card p { font-size:13.5px; color:var(--muted); line-height:1.6; }
-  .diff-card.featured p { color: #166534; }
-  .diff-card.featured h3 { color: #14532d; }
-  .diff-badge {
-    display: inline-block;
-    font-size:10px; font-weight:700; letter-spacing:.8px; text-transform:uppercase;
-    background: var(--accent); color:#fff;
-    padding: 3px 10px; border-radius:100px; margin-bottom:14px;
-  }
+    .btn-full.green:hover {
+      background: #15803d;
+    }
 
-  /* ── COMPARISON TABLE ── */
-  .comparison-section {
-    padding: 80px 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .comp-table {
-    margin-top: 48px;
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    overflow: hidden;
-    box-shadow: var(--shadow-sm);
-  }
-  .comp-row {
-    display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
-    border-bottom: 1px solid var(--border);
-  }
-  .comp-row:last-child { border-bottom: none; }
-  .comp-row.header {
-    background: var(--bg-subtle);
-  }
-  .comp-cell {
-    padding: 14px 18px;
-    font-size: 13.5px;
-    display: flex; align-items: center;
-    border-right: 1px solid var(--border);
-  }
-  .comp-cell:last-child { border-right: none; }
-  .comp-row.header .comp-cell {
-    font-size: 12px; font-weight:700; color: var(--muted);
-    letter-spacing: .3px; text-transform: uppercase;
-  }
-  .comp-cell.feature-name { font-weight:500; color: var(--text-2); }
-  .comp-cell.cvpass { background: var(--accent-light); font-weight:700; color: var(--accent); }
-  .comp-row.header .comp-cell.cvpass { color: var(--accent); }
-  .tick { color: var(--accent); font-weight:700; font-size:15px; }
-  .cross { color: var(--muted-2); font-size:15px; }
-  .partial { color: #f59e0b; font-size:13px; font-weight:600; }
+    .btn-full.ghost {
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      color: var(--text-2);
+      transition: background .15s;
+    }
 
-  /* ── HOW IT WORKS ── */
-  .how-section {
-    padding: 80px 0;
-    border-bottom: 1px solid var(--border);
-    background: var(--bg-subtle);
-  }
-  .steps-grid {
-    display: grid;
-    grid-template-columns: repeat(4,1fr);
-    margin-top: 48px;
-    position: relative;
-  }
-  .steps-grid::before {
-    content:''; position:absolute; top:21px; left:12.5%; right:12.5%;
-    height:1px; background:var(--border); z-index:0;
-  }
-  .step-item { text-align:center; padding:0 20px; position:relative; z-index:1; }
-  .step-num {
-    width:42px; height:42px; background:var(--bg); border:2px solid var(--accent);
-    border-radius:50%; display:flex; align-items:center; justify-content:center;
-    font-size:14px; font-weight:800; color:var(--accent); margin:0 auto 18px;
-  }
-  .step-item h3 { font-size:14px; font-weight:700; margin-bottom:8px; }
-  .step-item p { font-size:13px; color:var(--muted); line-height:1.6; }
+    .btn-full.ghost:hover {
+      background: var(--bg-subtle);
+    }
 
-  /* ── PRICING ── */
-  .pricing-section {
-    padding: 80px 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .pricing-grid {
-    display: grid;
-    grid-template-columns: repeat(3,1fr);
-    gap: 16px; margin-top: 48px; align-items: start;
-  }
-  .price-card {
-    background: var(--bg); border: 1px solid var(--border);
-    border-radius: 16px; padding: 28px;
-    box-shadow: var(--shadow-sm); position:relative;
-    transition: box-shadow .2s;
-  }
-  .price-card:hover { box-shadow: var(--shadow); }
-  .price-card.featured { border-color: var(--accent); border-width:2px; }
-  .featured-tag {
-    position:absolute; top:-12px; left:50%; transform:translateX(-50%);
-    background:var(--accent); color:#fff; font-size:10px; font-weight:700;
-    letter-spacing:1px; text-transform:uppercase; padding:4px 14px; border-radius:100px; white-space:nowrap;
-  }
-  .price-tier { font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
-  .price-amount { font-size:44px; font-weight:900; letter-spacing:-2px; line-height:1; margin-bottom:4px; }
-  .price-amount .sm { font-size:16px; font-weight:400; letter-spacing:0; color:var(--muted); }
-  .price-desc { font-size:13px; color:var(--muted); margin-bottom:22px; padding-bottom:22px; border-bottom:1px solid var(--border); line-height:1.55; }
-  .price-feats { display:flex; flex-direction:column; gap:9px; margin-bottom:22px; }
-  .pf { display:flex; align-items:flex-start; gap:8px; font-size:13px; color:var(--text-2); }
-  .pf .ck { color:var(--accent); font-weight:700; flex-shrink:0; margin-top:1px; }
-  .pf.off { color:var(--muted-2); }
-  .pf.off .ck { color:var(--muted-2); }
+    /* ── LAYOUT ── */
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0 40px;
+    }
 
-  /* ── TESTIMONIALS ── */
-  .testi-section { padding:80px 0; background:var(--bg-subtle); border-bottom:1px solid var(--border); }
-  .testi-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:48px; }
-  .testi-card { border:1px solid var(--border); border-radius:14px; padding:24px; background:var(--bg); box-shadow:var(--shadow-sm); transition: box-shadow .2s; }
-  .testi-card:hover { box-shadow:var(--shadow); }
-  .stars { color:#f59e0b; font-size:13px; letter-spacing:2px; margin-bottom:12px; }
-  .testi-text { font-size:14px; color:var(--text-2); line-height:1.65; margin-bottom:18px; font-style:italic; }
-  .testi-text strong { font-style:normal; color:var(--text); font-weight:600; }
-  .testi-author { display:flex; align-items:center; gap:10px; }
-  .testi-av { width:36px; height:36px; border-radius:50%; background:var(--accent-light); border:1px solid var(--accent-border); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; color:var(--accent); flex-shrink:0; }
-  .testi-name { font-size:13px; font-weight:700; }
-  .testi-role { font-size:12px; color:var(--muted-2); }
-  .score-pill { margin-left:auto; background:var(--accent-light); border:1px solid var(--accent-border); color:var(--accent); font-size:11px; font-weight:700; padding:3px 10px; border-radius:100px; flex-shrink:0; }
+    /* ── HERO ── */
+    .hero {
+      padding: 76px 0 68px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
 
-  /* ── CTA ── */
-  .cta-section { padding:80px 0; }
-  .cta-box { max-width:580px; margin:0 auto; text-align:center; background:var(--bg); border:1px solid var(--border); border-radius:20px; padding:56px 48px; box-shadow:var(--shadow-lg); }
-  .cta-box h2 { font-size:clamp(24px,3.5vw,34px); font-weight:900; letter-spacing:-1.2px; margin-bottom:12px; }
-  .cta-box p { font-size:15px; color:var(--muted); margin-bottom:28px; }
-  .cta-form { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:14px; }
-  .cta-note { font-size:12px; color:var(--muted-2); }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--accent-light);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 13px;
+      border-radius: 100px;
+      margin-bottom: 28px;
+      letter-spacing: 0.1px;
+    }
 
-  /* ── FOOTER ── */
-  footer { border-top:1px solid var(--border); padding:26px 40px; display:flex; align-items:center; justify-content:space-between; }
-  .footer-copy { font-size:13px; color:var(--muted-2); }
-  .footer-links { display:flex; gap:24px; }
-  .footer-links a { font-size:13px; color:var(--muted-2); text-decoration:none; transition:color .15s; }
-  .footer-links a:hover { color:var(--text); }
+    .hero-badge::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: blink 2s infinite;
+    }
 
-  /* ── ANIMATIONS ── */
-  .fade-up { opacity:0; transform:translateY(20px); transition:opacity .6s ease, transform .6s ease; }
-  .fade-up.visible { opacity:1; transform:translateY(0); }
+    @keyframes blink {
 
-  /* ── RESPONSIVE ── */
-  @media (max-width: 860px) {
-    nav, footer { padding: 0 20px; }
-    footer { flex-direction:column; gap:16px; padding:24px 20px; }
-    .container { padding: 0 20px; }
-    .hero h1 { font-size:36px; letter-spacing:-1.5px; }
-    .diff-callout { font-size:12px; flex-wrap:wrap; justify-content:center; }
-    .vs-item { border-right:none; }
-    .editor-layout { grid-template-columns:1fr; }
-    .editor-mock { display:none; }
-    .diff-grid, .pricing-grid, .testi-grid { grid-template-columns:1fr; }
-    .steps-grid { grid-template-columns:1fr 1fr; }
-    .steps-grid::before { display:none; }
-    .comp-row { grid-template-columns: 1.5fr 1fr 1fr; }
-    .comp-cell:nth-child(4), .comp-cell:nth-child(5) { display:none; }
-    .cta-box { padding:36px 24px; }
-    .cta-form { flex-direction:column; align-items:center; }
-  }
-</style>
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: .3
+      }
+    }
+
+    .hero h1 {
+      font-size: clamp(38px, 5.5vw, 68px);
+      font-weight: 900;
+      line-height: 1.06;
+      letter-spacing: -2.5px;
+      max-width: 800px;
+      margin: 0 auto 22px;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      color: var(--accent);
+    }
+
+    /* ── DIFFERENTIATOR CALLOUT ── */
+    .diff-callout {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 18px;
+      margin-bottom: 28px;
+      font-size: 14px;
+      color: var(--text-2);
+    }
+
+    .diff-callout strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .diff-sep {
+      color: var(--muted-2);
+    }
+
+    .hero-sub {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 500px;
+      margin: 0 auto 36px;
+      line-height: 1.65;
+    }
+
+    .hero-form {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .input-email {
+      font-family: var(--font);
+      font-size: 15px;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 11px 16px;
+      outline: none;
+      width: 288px;
+      box-shadow: var(--shadow-sm);
+      transition: border .15s, box-shadow .15s;
+    }
+
+    .input-email::placeholder {
+      color: var(--muted-2);
+    }
+
+    .input-email:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, .1);
+    }
+
+    .hero-note {
+      font-size: 12.5px;
+      color: var(--muted-2);
+    }
+
+    .hero-note b {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .success-msg {
+      display: none;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-top: 14px;
+    }
+
+    /* ── VS STRIP ── */
+    .vs-strip {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 0;
+    }
+
+    .vs-inner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      flex-wrap: wrap;
+    }
+
+    .vs-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      padding: 8px 24px;
+      border-right: 1px solid var(--border);
+    }
+
+    .vs-item:last-child {
+      border-right: none;
+    }
+
+    .vs-icon {
+      font-size: 15px;
+    }
+
+    /* ── SECTION HEADERS ── */
+    .eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: clamp(24px, 3.5vw, 38px);
+      font-weight: 800;
+      letter-spacing: -1.2px;
+      line-height: 1.15;
+      margin-bottom: 14px;
+    }
+
+    .section-sub {
+      font-size: 16px;
+      color: var(--muted);
+      line-height: 1.65;
+      max-width: 480px;
+    }
+
+    /* ── THE 1-CLICK EDITOR SHOWCASE (hero feature) ── */
+    .editor-section {
+      padding: 88px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .editor-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+      margin-top: 52px;
+    }
+
+    .editor-text h2 {
+      font-size: clamp(26px, 3.2vw, 36px);
+      font-weight: 800;
+      letter-spacing: -1.2px;
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+
+    .editor-text p {
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    .editor-points {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .editor-point {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--text-2);
+      line-height: 1.5;
+    }
+
+    .point-icon {
+      width: 24px;
+      height: 24px;
+      background: var(--accent-light);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .editor-point strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* MOCK EDITOR UI */
+    .editor-mock {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    .mock-bar {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mock-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mock-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .dot-r {
+      background: #ef4444;
+    }
+
+    .dot-y {
+      background: #f59e0b;
+    }
+
+    .dot-g {
+      background: #22c55e;
+    }
+
+    .mock-score {
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .score-before {
+      color: var(--danger);
+      text-decoration: line-through;
+      font-weight: 500;
+      font-size: 12px;
+    }
+
+    .score-arrow {
+      color: var(--muted-2);
+      font-size: 11px;
+    }
+
+    .score-after {
+      color: var(--accent);
+    }
+
+    .mock-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .suggestion-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      transition: box-shadow .2s;
+    }
+
+    .suggestion-card:hover {
+      box-shadow: var(--shadow);
+    }
+
+    .sug-before {
+      padding: 11px 14px;
+      background: var(--danger-light);
+      font-size: 12.5px;
+      color: #991b1b;
+      border-bottom: 1px solid #fecaca;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .sug-after {
+      padding: 11px 14px;
+      background: var(--accent-light);
+      font-size: 12.5px;
+      color: #166534;
+      border-bottom: 1px solid var(--accent-border);
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .sug-label {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      letter-spacing: .3px;
+      margin-top: 1px;
+    }
+
+    .label-bad {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .label-good {
+      background: #dcfce7;
+      color: var(--accent);
+    }
+
+    .sug-actions {
+      padding: 8px 12px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: var(--bg);
+    }
+
+    .sug-accept {
+      flex: 1;
+      padding: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: var(--font);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .sug-ignore {
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      color: var(--muted);
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: var(--font);
+    }
+
+    .sug-card-pending {
+      opacity: .55;
+    }
+
+    /* ── WHY DIFFERENT ── */
+    .diff-section {
+      padding: 80px 0;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .diff-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 48px;
+    }
+
+    .diff-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow .2s, transform .2s;
+    }
+
+    .diff-card:hover {
+      box-shadow: var(--shadow);
+      transform: translateY(-3px);
+    }
+
+    .diff-card.featured {
+      border-color: var(--accent);
+      border-width: 2px;
+      background: var(--accent-light);
+    }
+
+    .diff-icon {
+      font-size: 24px;
+      margin-bottom: 14px;
+    }
+
+    .diff-card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -.2px;
+    }
+
+    .diff-card p {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .diff-card.featured p {
+      color: #166534;
+    }
+
+    .diff-card.featured h3 {
+      color: #14532d;
+    }
+
+    .diff-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      background: var(--accent);
+      color: #fff;
+      padding: 3px 10px;
+      border-radius: 100px;
+      margin-bottom: 14px;
+    }
+
+    /* ── COMPARISON TABLE ── */
+    .comparison-section {
+      padding: 80px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .comp-table {
+      margin-top: 48px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .comp-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .comp-row:last-child {
+      border-bottom: none;
+    }
+
+    .comp-row.header {
+      background: var(--bg-subtle);
+    }
+
+    .comp-cell {
+      padding: 14px 18px;
+      font-size: 13.5px;
+      display: flex;
+      align-items: center;
+      border-right: 1px solid var(--border);
+      word-break: break-word;
+      hyphens: auto;
+      overflow: hidden;
+    }
+
+    .comp-cell:last-child {
+      border-right: none;
+    }
+
+    .comp-row.header .comp-cell {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: .3px;
+      text-transform: uppercase;
+    }
+
+    .comp-cell.feature-name {
+      font-weight: 500;
+      color: var(--text-2);
+    }
+
+    .comp-cell.cvpass {
+      background: var(--accent-light);
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .comp-row.header .comp-cell.cvpass {
+      color: var(--accent);
+    }
+
+    .tick {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .cross {
+      color: var(--muted-2);
+      font-size: 15px;
+    }
+
+    .partial {
+      color: #f59e0b;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* ── HOW IT WORKS ── */
+    .how-section {
+      padding: 80px 0;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      margin-top: 48px;
+      position: relative;
+    }
+
+    .steps-grid::before {
+      content: '';
+      position: absolute;
+      top: 21px;
+      left: 12.5%;
+      right: 12.5%;
+      height: 1px;
+      background: var(--border);
+      z-index: 0;
+    }
+
+    .step-item {
+      text-align: center;
+      padding: 0 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .step-num {
+      width: 42px;
+      height: 42px;
+      background: var(--bg);
+      border: 2px solid var(--accent);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 0 auto 18px;
+    }
+
+    .step-item h3 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .step-item p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ── PRICING ── */
+    .pricing-section {
+      padding: 80px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 48px;
+      align-items: stretch;
+    }
+
+    .price-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      transition: box-shadow .2s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .price-card .btn-full {
+      margin-top: auto;
+    }
+
+    .price-card:hover {
+      box-shadow: var(--shadow);
+    }
+
+    .price-card.featured {
+      border-color: var(--accent);
+      border-width: 2px;
+    }
+
+    .featured-tag {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 100px;
+      white-space: nowrap;
+    }
+
+    .price-tier {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .price-amount {
+      font-size: 44px;
+      font-weight: 900;
+      letter-spacing: -2px;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .price-amount .sm {
+      font-size: 16px;
+      font-weight: 400;
+      letter-spacing: 0;
+      color: var(--muted);
+    }
+
+    .price-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 22px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+      line-height: 1.55;
+    }
+
+    .price-feats {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 22px;
+    }
+
+    .pf {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-2);
+    }
+
+    .pf .ck {
+      color: var(--accent);
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .pf.off {
+      color: var(--muted-2);
+    }
+
+    .pf.off .ck {
+      color: var(--muted-2);
+    }
+
+    /* ── TESTIMONIALS ── */
+    .testi-section {
+      padding: 80px 0;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .testi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 48px;
+    }
+
+    .testi-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      background: var(--bg);
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow .2s;
+    }
+
+    .testi-card:hover {
+      box-shadow: var(--shadow);
+    }
+
+    .stars {
+      color: #f59e0b;
+      font-size: 13px;
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+    }
+
+    .testi-text {
+      font-size: 14px;
+      color: var(--text-2);
+      line-height: 1.65;
+      margin-bottom: 18px;
+      font-style: italic;
+    }
+
+    .testi-text strong {
+      font-style: normal;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .testi-author {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-width: 0;
+      flex-wrap: nowrap;
+      overflow: hidden;
+    }
+
+    .testi-av {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--accent-light);
+      border: 1px solid var(--accent-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .testi-author-info {
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .testi-name {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .testi-role {
+      font-size: 12px;
+      color: var(--muted-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .score-pill {
+      margin-left: auto;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 100px;
+      flex-shrink: 0;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    /* ── CTA ── */
+    .cta-section {
+      padding: 80px 0;
+    }
+
+    .cta-box {
+      max-width: 580px;
+      margin: 0 auto;
+      text-align: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 56px 48px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .cta-box h2 {
+      font-size: clamp(24px, 3.5vw, 34px);
+      font-weight: 900;
+      letter-spacing: -1.2px;
+      margin-bottom: 12px;
+    }
+
+    .cta-box p {
+      font-size: 15px;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    .cta-form {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .cta-note {
+      font-size: 12px;
+      color: var(--muted-2);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 26px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-copy {
+      font-size: 13px;
+      color: var(--muted-2);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 24px;
+    }
+
+    .footer-links a {
+      font-size: 13px;
+      color: var(--muted-2);
+      text-decoration: none;
+      transition: color .15s;
+    }
+
+    .footer-links a:hover {
+      color: var(--text);
+    }
+
+    /* ── ANIMATIONS ── */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity .6s ease, transform .6s ease;
+    }
+
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── SOCIAL COUNTER ── */
+    .social-counter {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 10px 0 14px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .social-counter-avatars {
+      display: flex;
+    }
+
+    .social-counter-avatars span {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent-light);
+      border: 2px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-left: -6px;
+    }
+
+    .social-counter-avatars span:first-child {
+      margin-left: 0;
+    }
+
+    .social-counter strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    /* ── LOGOS BAR ── */
+    .logos-bar {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .logos-bar-label {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--muted-2);
+      margin-bottom: 12px;
+    }
+
+    .logos-list {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .logo-item {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted-2);
+      padding: 4px 20px;
+      border-right: 1px solid var(--border);
+      letter-spacing: -0.1px;
+    }
+
+    .logo-item:last-child {
+      border-right: none;
+    }
+
+    /* ── VIDEO SECTION ── */
+    .video-section {
+      padding: 72px 0;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .video-container {
+      margin-top: 36px;
+      max-width: 780px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .video-wrapper {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: 16px;
+      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.10);
+      background: #f3f4f6;
+      border: 1px solid var(--border);
+    }
+
+    .video-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      border-radius: 16px;
+    }
+
+    .video-placeholder {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #f3f4f6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      border-radius: 16px;
+    }
+
+    .video-play-btn {
+      width: 68px;
+      height: 68px;
+      background: var(--accent);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      box-shadow: 0 4px 20px rgba(22, 163, 74, .35);
+    }
+
+    .video-placeholder-text {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* ── FAQ SECTION ── */
+    .faq-section {
+      padding: 80px 0;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+
+    .faq-list {
+      margin-top: 48px;
+      max-width: 720px;
+      margin-left: auto;
+      margin-right: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .faq-item:last-child {
+      border-bottom: none;
+    }
+
+    .faq-q {
+      width: 100%;
+      text-align: left;
+      background: var(--bg);
+      border: none;
+      padding: 20px 24px;
+      font-family: var(--font);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      transition: background .15s;
+      line-height: 1.4;
+    }
+
+    .faq-q:hover {
+      background: var(--bg-subtle);
+    }
+
+    .faq-q.open {
+      background: var(--accent-light);
+      color: #166534;
+    }
+
+    .faq-chevron {
+      font-size: 14px;
+      transition: transform .25s;
+      flex-shrink: 0;
+      color: var(--muted-2);
+    }
+
+    .faq-q.open .faq-chevron {
+      transform: rotate(180deg);
+      color: var(--accent);
+    }
+
+    .faq-a {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .3s ease;
+      background: var(--bg);
+    }
+
+    .faq-a.open {
+      max-height: 300px;
+    }
+
+    .faq-a-inner {
+      padding: 0 24px 20px;
+      font-size: 14.5px;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    /* ── BETA BANNER ── */
+    .beta-banner {
+      background: var(--accent-light);
+      border-bottom: 1px solid var(--accent-border);
+      padding: 10px 40px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 500;
+      color: #166534;
+    }
+
+    /* ── BETA STEPS ── */
+    .beta-steps-section {
+      padding: 64px 0;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .beta-steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 40px;
+    }
+
+    .beta-step {
+      text-align: center;
+      padding: 28px 20px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .beta-step-num {
+      width: 42px;
+      height: 42px;
+      background: var(--accent-light);
+      border: 2px solid var(--accent);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 0 auto 16px;
+    }
+
+    .beta-step h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .beta-step p {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ── DISABLED BUTTONS ── */
+    .btn-full.disabled {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted-2);
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .price-availability {
+      font-size: 12px;
+      color: var(--muted-2);
+      margin-top: 2px;
+      margin-bottom: 4px;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 860px) {
+
+      nav,
+      footer {
+        padding: 0 20px;
+      }
+
+      footer {
+        flex-direction: column;
+        gap: 16px;
+        padding: 24px 20px;
+      }
+
+      .container {
+        padding: 0 20px;
+      }
+
+      .hero h1 {
+        font-size: 36px;
+        letter-spacing: -1.5px;
+      }
+
+      .diff-callout {
+        font-size: 12px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .vs-item {
+        border-right: none;
+      }
+
+      .editor-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .editor-mock {
+        display: none;
+      }
+
+      .diff-grid,
+      .pricing-grid,
+      .testi-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .steps-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .steps-grid::before {
+        display: none;
+      }
+
+      .comp-row {
+        grid-template-columns: 1.5fr 1fr 1fr;
+      }
+
+      .comp-cell:nth-child(4),
+      .comp-cell:nth-child(5) {
+        display: none;
+      }
+
+      .cta-box {
+        padding: 36px 24px;
+      }
+
+      .cta-form {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .beta-banner {
+        padding: 10px 20px;
+        font-size: 13px;
+      }
+
+      .beta-steps-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .price-card {
+        width: 100%;
+        max-width: 100%;
+      }
+
+      .testi-card {
+        width: 100%;
+        max-width: 100%;
+      }
+
+      .logo-item {
+        border-right: none;
+        padding: 4px 12px;
+      }
+
+      .faq-q {
+        font-size: 14px;
+        padding: 16px 18px;
+      }
+
+      .faq-a-inner {
+        padding: 0 18px 16px;
+      }
+
+      .video-section {
+        padding: 48px 0;
+      }
+
+      .score-pill {
+        font-size: 10px;
+        padding: 3px 8px;
+      }
+
+      .featured-tag {
+        font-size: 9px;
+        padding: 3px 10px;
+      }
+    }
+  </style>
 </head>
+
 <body>
 
-<!-- NAV -->
-<nav>
-  <a href="#" class="logo">CV<span>pass</span></a>
-  <div class="nav-right">
-    <a href="#pricing" class="nav-link">Tarifs</a>
-    <a href="#cta" class="btn btn-green">Accès gratuit →</a>
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="logo">CV<span>pass</span></a>
+    <div class="nav-right">
+      <a href="#pricing" class="nav-link">Tarifs</a>
+      <a href="#cta" class="btn btn-green">Rejoindre la bêta →</a>
+    </div>
+  </nav>
+
+  <!-- BETA BANNER -->
+  <div class="beta-banner">
+    🚧 CVpass est en cours de développement — Inscrivez-vous pour recevoir votre accès en priorité à l'ouverture de la
+    bêta.
   </div>
-</nav>
 
-<!-- HERO -->
-<section class="hero">
-  <div class="container">
-    <div class="hero-badge">La seule fonctionnalité qui manquait en France</div>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-badge">La seule fonctionnalité qui manquait en France</div>
 
-    <h1>Corrigez votre CV<br>en <em>1 clic.</em></h1>
+      <h1>Corrigez votre CV<br>en <em>1 clic.</em></h1>
 
-    <div class="diff-callout">
-      <span>✕ Les autres outils vous <strong>montrent</strong> les problèmes</span>
-      <span class="diff-sep">—</span>
-      <span>✓ CVpass les <strong>corrige automatiquement</strong></span>
+      <div class="diff-callout">
+        <span>✕ Les autres outils vous <strong>montrent</strong> les problèmes</span>
+        <span class="diff-sep">—</span>
+        <span>✓ CVpass les <strong>corrige automatiquement</strong></span>
+      </div>
+
+      <p class="hero-sub">CVpass arrive bientôt. Laissez votre email pour recevoir votre accès gratuit en priorité dès
+        l'ouverture de la bêta — vous serez parmi les premiers.</p>
+
+      <div class="hero-form">
+        <input type="email" class="input-email" id="hero-email" placeholder="votre@email.fr" />
+        <button id="btn-hero" class="btn btn-green btn-lg" onclick="handleSignup('hero')">Rejoindre la liste d'attente
+          →</button>
+      </div>
+      <div class="success-msg" id="success-hero">✓ Inscription confirmée ! Vous recevrez un email dès que la bêta ouvre
+        — vous êtes prioritaire.</div>
+      <div class="social-counter">
+        <div class="social-counter-avatars">
+          <span>MC</span>
+          <span>AT</span>
+          <span>SF</span>
+        </div>
+        <span>Déjà <strong id="counter-value">plus de 15</strong> candidats inscrits sur la liste d'attente</span>
+      </div>
+      <p class="hero-note"><b>Gratuit</b> · Sans carte de crédit · Sans engagement</p>
     </div>
+  </section>
 
-    <p class="hero-sub">Collez votre offre d'emploi, uploadez votre CV. CVpass réécrit chaque point faible en un clic et génère un PDF parfait pour les recruteurs.</p>
-
-    <div class="hero-form">
-      <input type="email" class="input-email" id="hero-email" placeholder="votre@email.fr" />
-      <button id="btn-hero" class="btn btn-green btn-lg" onclick="handleSignup('hero')">Corriger mon CV gratuitement →</button>
+  <!-- VS STRIP -->
+  <div class="vs-strip">
+    <div class="container">
+      <div class="vs-inner">
+        <div class="vs-item"><span class="vs-icon">⚡</span> Réécriture IA en 1 clic</div>
+        <div class="vs-item"><span class="vs-icon">🎯</span> Calibré sur votre offre précise</div>
+        <div class="vs-item"><span class="vs-icon">🇫🇷</span> 100% français — APEC, WTJ, Indeed FR</div>
+        <div class="vs-item"><span class="vs-icon">🔒</span> CV supprimé après 24h — RGPD</div>
+      </div>
     </div>
-    <div class="success-msg" id="success-hero">✓ Parfait — vous serez parmi les premiers prévenus au lancement !</div>
-    <p class="hero-note"><b>Gratuit</b> · Sans carte de crédit · Sans engagement</p>
   </div>
-</section>
 
-<!-- VS STRIP -->
-<div class="vs-strip">
-  <div class="container">
-    <div class="vs-inner">
-      <div class="vs-item"><span class="vs-icon">⚡</span> Réécriture IA en 1 clic</div>
-      <div class="vs-item"><span class="vs-icon">🎯</span> Calibré sur votre offre précise</div>
-      <div class="vs-item"><span class="vs-icon">🇫🇷</span> 100% français — APEC, WTJ, Indeed FR</div>
-      <div class="vs-item"><span class="vs-icon">🔒</span> CV supprimé après 24h — RGPD</div>
+  <!-- LOGOS BAR -->
+  <div class="logos-bar">
+    <div class="container">
+      <div class="logos-bar-label">Optimisé pour les offres publiées sur</div>
+      <div class="logos-list">
+        <div class="logo-item">Welcome to the Jungle</div>
+        <div class="logo-item">LinkedIn</div>
+        <div class="logo-item">APEC</div>
+        <div class="logo-item">Indeed</div>
+        <div class="logo-item">Cadremploi</div>
+      </div>
     </div>
   </div>
-</div>
 
-<!-- THE 1-CLICK EDITOR — HERO FEATURE -->
-<section class="editor-section">
-  <div class="container">
-    <div class="fade-up">
-      <div class="eyebrow">La fonctionnalité unique</div>
-    </div>
-    <div class="editor-layout">
-      <div class="editor-text fade-up">
-        <h2>Les autres outils vous disent quoi corriger.<br>CVpass le corrige pour vous.</h2>
-        <p>Tous les scanners ATS français vous donnent une liste de problèmes. Vous vous retrouvez seul face à votre CV, sans savoir comment formuler autrement. CVpass va plus loin : pour chaque point faible détecté, l'IA propose une réécriture complète. Vous lisez, vous cliquez Accepter. C'est tout.</p>
-        <div class="editor-points">
-          <div class="editor-point">
-            <div class="point-icon">✓</div>
-            <div><strong>Avant/Après visible</strong> — comparez la version originale et la suggestion IA côte à côte</div>
-          </div>
-          <div class="editor-point">
-            <div class="point-icon">✓</div>
-            <div><strong>Mots-clés de votre offre intégrés</strong> — la réécriture inclut automatiquement les termes de l'annonce</div>
-          </div>
-          <div class="editor-point">
-            <div class="point-icon">✓</div>
-            <div><strong>Score en temps réel</strong> — il remonte à chaque clic sur "Accepter"</div>
-          </div>
-          <div class="editor-point">
-            <div class="point-icon">✓</div>
-            <div><strong>Vous gardez le contrôle</strong> — acceptez ou ignorez chaque suggestion individuellement</div>
+  <!-- VIDEO DE DÉMO -->
+  <section class="video-section">
+    <div class="container">
+      <div class="fade-up" style="text-align:center">
+        <div class="eyebrow">Démo</div>
+        <h2 class="section-title">CVpass en 60 secondes</h2>
+        <p class="section-sub" style="margin:0 auto">Voir comment l'IA réécrit un vrai CV en direct</p>
+      </div>
+      <div class="video-container fade-up">
+        <div class="video-wrapper">
+          <!-- Remplacer le placeholder ci-dessous par l'iframe YouTube quand l'ID est disponible -->
+          <!-- <iframe src="https://www.youtube.com/embed/YOUTUBE_ID_PLACEHOLDER?rel=0&modestbranding=1" allowfullscreen></iframe> -->
+          <div class="video-placeholder">
+            <div class="video-play-btn">▶</div>
+            <div class="video-placeholder-text">Vidéo de démonstration — disponible bientôt</div>
           </div>
         </div>
       </div>
+    </div>
+  </section>
 
-      <!-- MOCK EDITOR UI -->
-      <div class="editor-mock fade-up">
-        <div class="mock-bar">
-          <div class="mock-dots">
-            <div class="mock-dot dot-r"></div>
-            <div class="mock-dot dot-y"></div>
-            <div class="mock-dot dot-g"></div>
+  <!-- BETA STEPS -->
+  <section class="beta-steps-section">
+    <div class="container">
+      <div class="fade-up" style="text-align:center">
+        <div class="eyebrow">Comment ça marche</div>
+        <h2 class="section-title">Rejoignez la bêta en 3 étapes.</h2>
+      </div>
+      <div class="beta-steps-grid">
+        <div class="beta-step fade-up">
+          <div class="beta-step-num">1</div>
+          <h3>Vous laissez votre email</h3>
+          <p>Vous rejoignez la liste d'attente. C'est gratuit et sans engagement.</p>
+        </div>
+        <div class="beta-step fade-up">
+          <div class="beta-step-num">2</div>
+          <h3>On vous prévient à l'ouverture</h3>
+          <p>Dès que la bêta est ouverte, vous recevez un email avec votre accès prioritaire.</p>
+        </div>
+        <div class="beta-step fade-up">
+          <div class="beta-step-num">3</div>
+          <h3>Vous corrigez votre CV en 1 clic</h3>
+          <p>Vous uploadez votre CV, collez l'offre d'emploi, et l'IA réécrit chaque point faible en 1 clic.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- THE 1-CLICK EDITOR — HERO FEATURE -->
+  <section class="editor-section">
+    <div class="container">
+      <div class="fade-up">
+        <div class="eyebrow">La fonctionnalité unique</div>
+      </div>
+      <div class="editor-layout">
+        <div class="editor-text fade-up">
+          <h2>Les autres outils vous disent quoi corriger.<br>CVpass le corrige pour vous.</h2>
+          <p>Tous les scanners ATS français vous donnent une liste de problèmes. Vous vous retrouvez seul face à votre
+            CV, sans savoir comment formuler autrement. CVpass va plus loin : pour chaque point faible détecté, l'IA
+            propose une réécriture complète. Vous lisez, vous cliquez Accepter. C'est tout.</p>
+          <div class="editor-points">
+            <div class="editor-point">
+              <div class="point-icon">✓</div>
+              <div><strong>Avant/Après visible</strong> — comparez la version originale et la suggestion IA côte à côte
+              </div>
+            </div>
+            <div class="editor-point">
+              <div class="point-icon">✓</div>
+              <div><strong>Mots-clés de votre offre intégrés</strong> — la réécriture inclut automatiquement les termes
+                de l'annonce</div>
+            </div>
+            <div class="editor-point">
+              <div class="point-icon">✓</div>
+              <div><strong>Score en temps réel</strong> — il remonte à chaque clic sur "Accepter"</div>
+            </div>
+            <div class="editor-point">
+              <div class="point-icon">✓</div>
+              <div><strong>Vous gardez le contrôle</strong> — acceptez ou ignorez chaque suggestion individuellement
+              </div>
+            </div>
           </div>
-          <div class="mock-score">
-            <span class="score-before">38/100</span>
-            <span class="score-arrow">→</span>
-            <span class="score-after">74/100 ↑</span>
-          </div>
         </div>
-        <div class="mock-body">
 
-          <!-- Suggestion 1 — accepted -->
-          <div class="suggestion-card">
-            <div class="sug-before">
-              <span class="sug-label label-bad">AVANT</span>
-              "Géré une équipe de 5 personnes"
+        <!-- MOCK EDITOR UI -->
+        <div class="editor-mock fade-up">
+          <div class="mock-bar">
+            <div class="mock-dots">
+              <div class="mock-dot dot-r"></div>
+              <div class="mock-dot dot-y"></div>
+              <div class="mock-dot dot-g"></div>
             </div>
-            <div class="sug-after">
-              <span class="sug-label label-good">APRÈS</span>
-              Piloté une équipe de 5 personnes en méthode Agile, +30% de productivité
-            </div>
-            <div class="sug-actions" style="background:#f0fdf4; border-top:1px solid #bbf7d0;">
-              <span style="font-size:12px; color:#16a34a; font-weight:600;">✓ Accepté</span>
+            <div class="mock-score">
+              <span class="score-before">Score faible</span>
+              <span class="score-arrow">→</span>
+              <span class="score-after">Score optimisé ↑</span>
             </div>
           </div>
+          <div class="mock-body">
 
-          <!-- Suggestion 2 — active -->
-          <div class="suggestion-card">
-            <div class="sug-before">
-              <span class="sug-label label-bad">AVANT</span>
-              "Responsable des ventes en région"
+            <!-- Suggestion 1 — accepted -->
+            <div class="suggestion-card">
+              <div class="sug-before">
+                <span class="sug-label label-bad">AVANT</span>
+                "Géré une équipe de 5 personnes"
+              </div>
+              <div class="sug-after">
+                <span class="sug-label label-good">APRÈS</span>
+                Piloté une équipe de 5 personnes en méthode Agile, +30% de productivité
+              </div>
+              <div class="sug-actions" style="background:#f0fdf4; border-top:1px solid #bbf7d0;">
+                <span style="font-size:12px; color:#16a34a; font-weight:600;">✓ Accepté</span>
+              </div>
             </div>
-            <div class="sug-after">
-              <span class="sug-label label-good">APRÈS</span>
-              Développé un CA de 1,2M€ sur la région Nord, 18% au-dessus des objectifs
+
+            <!-- Suggestion 2 — active -->
+            <div class="suggestion-card">
+              <div class="sug-before">
+                <span class="sug-label label-bad">AVANT</span>
+                "Responsable des ventes en région"
+              </div>
+              <div class="sug-after">
+                <span class="sug-label label-good">APRÈS</span>
+                Développé un CA de 1,2M€ sur la région Nord, 18% au-dessus des objectifs
+              </div>
+              <div class="sug-actions">
+                <button class="sug-accept">✓ Accepter</button>
+                <button class="sug-ignore">Ignorer</button>
+              </div>
             </div>
-            <div class="sug-actions">
-              <button class="sug-accept">✓ Accepter</button>
-              <button class="sug-ignore">Ignorer</button>
+
+            <!-- Suggestion 3 — pending -->
+            <div class="suggestion-card sug-card-pending">
+              <div class="sug-before">
+                <span class="sug-label label-bad">AVANT</span>
+                "Aidé à améliorer les processus"
+              </div>
+              <div class="sug-after">
+                <span class="sug-label label-good">APRÈS</span>
+                Optimisé les processus internes, réduisant le temps de traitement de 40%
+              </div>
+              <div class="sug-actions">
+                <button class="sug-accept">✓ Accepter</button>
+                <button class="sug-ignore">Ignorer</button>
+              </div>
             </div>
+
           </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-          <!-- Suggestion 3 — pending -->
-          <div class="suggestion-card sug-card-pending">
-            <div class="sug-before">
-              <span class="sug-label label-bad">AVANT</span>
-              "Aidé à améliorer les processus"
-            </div>
-            <div class="sug-after">
-              <span class="sug-label label-good">APRÈS</span>
-              Optimisé les processus internes, réduisant le temps de traitement de 40%
-            </div>
-            <div class="sug-actions">
-              <button class="sug-accept">✓ Accepter</button>
-              <button class="sug-ignore">Ignorer</button>
-            </div>
+  <!-- POURQUOI DIFFÉRENT -->
+  <section class="diff-section">
+    <div class="container">
+      <div class="fade-up">
+        <div class="eyebrow">Pourquoi CVpass</div>
+        <h2 class="section-title">Ce que les autres ne font pas.</h2>
+        <p class="section-sub">Les scanners ATS existent en France. Aucun ne va aussi loin.</p>
+      </div>
+      <div class="diff-grid">
+        <div class="diff-card fade-up">
+          <div class="diff-icon">📊</div>
+          <h3>Les autres : un score et une liste</h3>
+          <p>CVDesignR, CVcrea, CVLab vous donnent un score et vous expliquent ce qui ne va pas. Vous êtes seul pour
+            corriger. La plupart des candidats abandonnent à cette étape.</p>
+        </div>
+        <div class="diff-card featured fade-up">
+          <div class="diff-badge">CVpass uniquement</div>
+          <div class="diff-icon">⚡</div>
+          <h3>CVpass : l'IA corrige à votre place</h3>
+          <p>Pour chaque problème, CVpass génère une réécriture complète intégrant les mots-clés de votre offre. Vous
+            n'avez qu'à cliquer "Accepter". Aucun outil français ne fait ça.</p>
+        </div>
+        <div class="diff-card fade-up">
+          <div class="diff-icon">🎯</div>
+          <h3>Match précis avec chaque offre</h3>
+          <p>Pas d'analyse générique. Vous collez une offre Welcome to the Jungle, APEC ou LinkedIn — CVpass adapte
+            chaque suggestion aux mots-clés exacts de ce poste.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TABLEAU COMPARATIF -->
+  <section class="comparison-section">
+    <div class="container">
+      <div class="fade-up">
+        <div class="eyebrow">Comparaison</div>
+        <h2 class="section-title">CVpass vs les autres outils français.</h2>
+      </div>
+      <div class="comp-table fade-up">
+        <div class="comp-row header">
+          <div class="comp-cell">Fonctionnalité</div>
+          <div class="comp-cell cvpass">CVpass</div>
+          <div class="comp-cell">CVDesignR</div>
+          <div class="comp-cell">CVcrea</div>
+          <div class="comp-cell">CVLab</div>
+        </div>
+        <div class="comp-row">
+          <div class="comp-cell feature-name">Score ATS</div>
+          <div class="comp-cell cvpass"><span class="tick">✓</span></div>
+          <div class="comp-cell"><span class="tick">✓</span></div>
+          <div class="comp-cell"><span class="tick">✓</span></div>
+          <div class="comp-cell"><span class="tick">✓</span></div>
+        </div>
+        <div class="comp-row">
+          <div class="comp-cell feature-name">Match avec une offre précise</div>
+          <div class="comp-cell cvpass"><span class="tick">✓</span></div>
+          <div class="comp-cell"><span class="cross">✕</span></div>
+          <div class="comp-cell"><span class="partial">≈</span></div>
+          <div class="comp-cell"><span class="tick">✓</span></div>
+        </div>
+        <div class="comp-row">
+          <div class="comp-cell feature-name"><strong>Éditeur 1-clic Accept/Decline</strong></div>
+          <div class="comp-cell cvpass"><span class="tick">✓</span></div>
+          <div class="comp-cell"><span class="cross">✕</span></div>
+          <div class="comp-cell"><span class="cross">✕</span></div>
+          <div class="comp-cell"><span class="cross">✕</span></div>
+        </div>
+        <div class="comp-row">
+          <div class="comp-cell feature-name"><strong>Réécriture IA des bullet points</strong></div>
+          <div class="comp-cell cvpass"><span class="tick">✓</span></div>
+          <div class="comp-cell"><span class="cross">✕</span></div>
+          <div class="comp-cell"><span class="cross">✕</span></div>
+          <div class="comp-cell"><span class="cross">✕</span></div>
+        </div>
+        <div class="comp-row">
+          <div class="comp-cell feature-name">Export PDF ATS-compatible</div>
+          <div class="comp-cell cvpass"><span class="tick">✓</span></div>
+          <div class="comp-cell"><span class="tick">✓</span></div>
+          <div class="comp-cell"><span class="partial">≈</span></div>
+          <div class="comp-cell"><span class="cross">✕</span></div>
+        </div>
+        <div class="comp-row">
+          <div class="comp-cell feature-name">Pass 48h sans abonnement</div>
+          <div class="comp-cell cvpass"><span class="tick">✓</span></div>
+          <div class="comp-cell"><span class="cross">✕</span></div>
+          <div class="comp-cell"><span class="cross">✕</span></div>
+          <div class="comp-cell"><span class="cross">✕</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMMENT ÇA MARCHE -->
+  <section class="how-section">
+    <div class="container">
+      <div class="fade-up">
+        <div class="eyebrow">Fonctionnement</div>
+        <h2 class="section-title">Prêt à postuler en 20 minutes.</h2>
+        <p class="section-sub">Quatre étapes, zéro effort de rédaction.</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-item fade-up">
+          <div class="step-num">1</div>
+          <h3>Uploadez votre CV</h3>
+          <p>PDF ou Word, même créé avec Canva. Notre moteur extrait tout le contenu, même les mises en page complexes.
+          </p>
+        </div>
+        <div class="step-item fade-up">
+          <div class="step-num">2</div>
+          <h3>Collez l'annonce</h3>
+          <p>Welcome to the Jungle, LinkedIn, APEC, Indeed. L'IA extrait les 10 compétences-clés du poste en 5 secondes.
+          </p>
+        </div>
+        <div class="step-item fade-up">
+          <div class="step-num">3</div>
+          <h3>Cliquez "Accepter"</h3>
+          <p>Pour chaque point faible, une réécriture est proposée. Vous acceptez ou ignorez — le score remonte en temps
+            réel.</p>
+        </div>
+        <div class="step-item fade-up">
+          <div class="step-num">4</div>
+          <h3>Téléchargez et postulez</h3>
+          <p>Un PDF sobre, sans colonnes ni icônes. Conçu pour être parfaitement lu par les logiciels RH.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="pricing-section" id="pricing">
+    <div class="container">
+      <div class="fade-up" style="text-align:center">
+        <div class="eyebrow">Tarifs</div>
+        <h2 class="section-title">Simple. Transparent. Sans piège.</h2>
+        <p class="section-sub" style="margin:0 auto">Pas d'abonnement forcé — payez uniquement quand vous en avez
+          besoin.</p>
+      </div>
+      <div class="pricing-grid">
+        <div class="price-card fade-up">
+          <div class="price-tier">Gratuit</div>
+          <div class="price-availability">Disponible à l'ouverture de la bêta</div>
+          <div class="price-amount">0<span class="sm">€</span></div>
+          <div class="price-desc">Pour voir ce qui bloque votre CV et comprendre pourquoi vous n'avez pas de réponse.
           </div>
+          <div class="price-feats">
+            <div class="pf"><span class="ck">✓</span> 1 analyse de CV complète</div>
+            <div class="pf"><span class="ck">✓</span> Score détaillé</div>
+            <div class="pf"><span class="ck">✓</span> 3 problèmes identifiés</div>
+            <div class="pf off"><span class="ck">✕</span> Éditeur 1-clic</div>
+            <div class="pf off"><span class="ck">✕</span> Réécriture IA</div>
+            <div class="pf off"><span class="ck">✕</span> Export PDF</div>
+          </div>
+          <button class="btn-full ghost" onclick="handleSignup('free')">Rejoindre la liste d'attente</button>
+        </div>
 
+        <div class="price-card featured fade-up">
+          <div class="featured-tag">Le plus populaire</div>
+          <div class="price-tier">Pass 48h</div>
+          <div class="price-availability">Disponible à l'ouverture de la bêta</div>
+          <div class="price-amount">4<span class="sm">,90€</span></div>
+          <div class="price-desc">Pour optimiser 3 ou 4 candidatures en urgence. Sans abonnement, sans renouvellement
+            caché.</div>
+          <div class="price-feats">
+            <div class="pf"><span class="ck">✓</span> Scans illimités pendant 48h</div>
+            <div class="pf"><span class="ck">✓</span> <strong>Éditeur 1-clic complet</strong></div>
+            <div class="pf"><span class="ck">✓</span> <strong>Réécriture IA des bullet points</strong></div>
+            <div class="pf"><span class="ck">✓</span> Match offres illimité</div>
+            <div class="pf"><span class="ck">✓</span> Export PDF sans watermark</div>
+            <div class="pf off"><span class="ck">✕</span> Historique des CVs</div>
+          </div>
+          <button class="btn-full disabled" disabled>Disponible au lancement</button>
+        </div>
+
+        <div class="price-card fade-up">
+          <div class="price-tier">Recherche Active</div>
+          <div class="price-availability">Disponible à l'ouverture de la bêta</div>
+          <div class="price-amount">19<span class="sm">,90€/mois</span></div>
+          <div class="price-desc">Pour une recherche sur plusieurs semaines. Résiliable à tout moment, sans condition.
+          </div>
+          <div class="price-feats">
+            <div class="pf"><span class="ck">✓</span> Tout du Pass 48h</div>
+            <div class="pf"><span class="ck">✓</span> Historique illimité des CVs</div>
+            <div class="pf"><span class="ck">✓</span> Génération de lettres de motivation</div>
+            <div class="pf"><span class="ck">✓</span> Suivi de candidatures</div>
+            <div class="pf"><span class="ck">✓</span> Support prioritaire</div>
+            <div class="pf"><span class="ck">✓</span> Sans engagement</div>
+          </div>
+          <button class="btn-full disabled" disabled>Disponible au lancement</button>
         </div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- POURQUOI DIFFÉRENT -->
-<section class="diff-section">
-  <div class="container">
-    <div class="fade-up">
-      <div class="eyebrow">Pourquoi CVpass</div>
-      <h2 class="section-title">Ce que les autres ne font pas.</h2>
-      <p class="section-sub">Les scanners ATS existent en France. Aucun ne va aussi loin.</p>
-    </div>
-    <div class="diff-grid">
-      <div class="diff-card fade-up">
-        <div class="diff-icon">📊</div>
-        <h3>Les autres : un score et une liste</h3>
-        <p>CVDesignR, CVcrea, CVLab vous donnent un score et vous expliquent ce qui ne va pas. Vous êtes seul pour corriger. La plupart des candidats abandonnent à cette étape.</p>
+  <!-- TÉMOIGNAGES -->
+  <section class="testi-section">
+    <div class="container">
+      <div class="fade-up" style="text-align:center">
+        <div class="eyebrow">Témoignages bêta</div>
+        <h2 class="section-title">Ils ont testé CVpass.</h2>
       </div>
-      <div class="diff-card featured fade-up">
-        <div class="diff-badge">CVpass uniquement</div>
-        <div class="diff-icon">⚡</div>
-        <h3>CVpass : l'IA corrige à votre place</h3>
-        <p>Pour chaque problème, CVpass génère une réécriture complète intégrant les mots-clés de votre offre. Vous n'avez qu'à cliquer "Accepter". Aucun outil français ne fait ça.</p>
-      </div>
-      <div class="diff-card fade-up">
-        <div class="diff-icon">🎯</div>
-        <h3>Match précis avec chaque offre</h3>
-        <p>Pas d'analyse générique. Vous collez une offre Welcome to the Jungle, APEC ou LinkedIn — CVpass adapte chaque suggestion aux mots-clés exacts de ce poste.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- TABLEAU COMPARATIF -->
-<section class="comparison-section">
-  <div class="container">
-    <div class="fade-up">
-      <div class="eyebrow">Comparaison</div>
-      <h2 class="section-title">CVpass vs les autres outils français.</h2>
-    </div>
-    <div class="comp-table fade-up">
-      <div class="comp-row header">
-        <div class="comp-cell">Fonctionnalité</div>
-        <div class="comp-cell cvpass">CVpass</div>
-        <div class="comp-cell">CVDesignR</div>
-        <div class="comp-cell">CVcrea</div>
-        <div class="comp-cell">CVLab</div>
-      </div>
-      <div class="comp-row">
-        <div class="comp-cell feature-name">Score ATS</div>
-        <div class="comp-cell cvpass"><span class="tick">✓</span></div>
-        <div class="comp-cell"><span class="tick">✓</span></div>
-        <div class="comp-cell"><span class="tick">✓</span></div>
-        <div class="comp-cell"><span class="tick">✓</span></div>
-      </div>
-      <div class="comp-row">
-        <div class="comp-cell feature-name">Match avec une offre précise</div>
-        <div class="comp-cell cvpass"><span class="tick">✓</span></div>
-        <div class="comp-cell"><span class="cross">✕</span></div>
-        <div class="comp-cell"><span class="partial">≈</span></div>
-        <div class="comp-cell"><span class="tick">✓</span></div>
-      </div>
-      <div class="comp-row">
-        <div class="comp-cell feature-name"><strong>Éditeur 1-clic Accept/Decline</strong></div>
-        <div class="comp-cell cvpass"><span class="tick">✓</span></div>
-        <div class="comp-cell"><span class="cross">✕</span></div>
-        <div class="comp-cell"><span class="cross">✕</span></div>
-        <div class="comp-cell"><span class="cross">✕</span></div>
-      </div>
-      <div class="comp-row">
-        <div class="comp-cell feature-name"><strong>Réécriture IA des bullet points</strong></div>
-        <div class="comp-cell cvpass"><span class="tick">✓</span></div>
-        <div class="comp-cell"><span class="cross">✕</span></div>
-        <div class="comp-cell"><span class="cross">✕</span></div>
-        <div class="comp-cell"><span class="cross">✕</span></div>
-      </div>
-      <div class="comp-row">
-        <div class="comp-cell feature-name">Export PDF ATS-compatible</div>
-        <div class="comp-cell cvpass"><span class="tick">✓</span></div>
-        <div class="comp-cell"><span class="tick">✓</span></div>
-        <div class="comp-cell"><span class="partial">≈</span></div>
-        <div class="comp-cell"><span class="cross">✕</span></div>
-      </div>
-      <div class="comp-row">
-        <div class="comp-cell feature-name">Pass 48h sans abonnement</div>
-        <div class="comp-cell cvpass"><span class="tick">✓</span></div>
-        <div class="comp-cell"><span class="cross">✕</span></div>
-        <div class="comp-cell"><span class="cross">✕</span></div>
-        <div class="comp-cell"><span class="cross">✕</span></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- COMMENT ÇA MARCHE -->
-<section class="how-section">
-  <div class="container">
-    <div class="fade-up">
-      <div class="eyebrow">Fonctionnement</div>
-      <h2 class="section-title">Prêt à postuler en 20 minutes.</h2>
-      <p class="section-sub">Quatre étapes, zéro effort de rédaction.</p>
-    </div>
-    <div class="steps-grid">
-      <div class="step-item fade-up">
-        <div class="step-num">1</div>
-        <h3>Uploadez votre CV</h3>
-        <p>PDF ou Word, même créé avec Canva. Notre moteur extrait tout le contenu, même les mises en page complexes.</p>
-      </div>
-      <div class="step-item fade-up">
-        <div class="step-num">2</div>
-        <h3>Collez l'annonce</h3>
-        <p>Welcome to the Jungle, LinkedIn, APEC, Indeed. L'IA extrait les 10 compétences-clés du poste en 5 secondes.</p>
-      </div>
-      <div class="step-item fade-up">
-        <div class="step-num">3</div>
-        <h3>Cliquez "Accepter"</h3>
-        <p>Pour chaque point faible, une réécriture est proposée. Vous acceptez ou ignorez — le score remonte en temps réel.</p>
-      </div>
-      <div class="step-item fade-up">
-        <div class="step-num">4</div>
-        <h3>Téléchargez et postulez</h3>
-        <p>Un PDF sobre, sans colonnes ni icônes. Conçu pour être parfaitement lu par les logiciels RH.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- PRICING -->
-<section class="pricing-section" id="pricing">
-  <div class="container">
-    <div class="fade-up" style="text-align:center">
-      <div class="eyebrow">Tarifs</div>
-      <h2 class="section-title">Simple. Transparent. Sans piège.</h2>
-      <p class="section-sub" style="margin:0 auto">Pas d'abonnement forcé — payez uniquement quand vous en avez besoin.</p>
-    </div>
-    <div class="pricing-grid">
-      <div class="price-card fade-up">
-        <div class="price-tier">Gratuit</div>
-        <div class="price-amount">0<span class="sm">€</span></div>
-        <div class="price-desc">Pour voir ce qui bloque votre CV et comprendre pourquoi vous n'avez pas de réponse.</div>
-        <div class="price-feats">
-          <div class="pf"><span class="ck">✓</span> 1 analyse de CV complète</div>
-          <div class="pf"><span class="ck">✓</span> Score détaillé</div>
-          <div class="pf"><span class="ck">✓</span> 3 problèmes identifiés</div>
-          <div class="pf off"><span class="ck">✕</span> Éditeur 1-clic</div>
-          <div class="pf off"><span class="ck">✕</span> Réécriture IA</div>
-          <div class="pf off"><span class="ck">✕</span> Export PDF</div>
+      <div class="testi-grid">
+        <div class="testi-card fade-up">
+          <div class="stars">★★★★★</div>
+          <p class="testi-text">"Ce qui m'a bluffé c'est que l'outil ne me dit pas juste 'verbe trop faible' — il me
+            réécrit <strong>la phrase entière avec les bons mots</strong>. J'ai eu 3 réponses en une semaine."</p>
+          <div class="testi-author">
+            <div class="testi-av">MC</div>
+            <div class="testi-author-info">
+              <div class="testi-name">Marie C.</div>
+              <div class="testi-role">Chef de projet · Lyon</div>
+            </div>
+            <div class="score-pill"><span style="color:#dc2626;">Faible</span><span
+                style="color:#6b7280;margin:0 4px;">→</span><span style="color:#16a34a;">Élevé</span></div>
+          </div>
         </div>
-        <button class="btn-full ghost" onclick="handleSignup('free')">Commencer gratuitement</button>
-      </div>
-
-      <div class="price-card featured fade-up">
-        <div class="featured-tag">Le plus populaire</div>
-        <div class="price-tier">Pass 48h</div>
-        <div class="price-amount">4<span class="sm">,90€</span></div>
-        <div class="price-desc">Pour optimiser 3 ou 4 candidatures en urgence. Sans abonnement, sans renouvellement caché.</div>
-        <div class="price-feats">
-          <div class="pf"><span class="ck">✓</span> Scans illimités pendant 48h</div>
-          <div class="pf"><span class="ck">✓</span> <strong>Éditeur 1-clic complet</strong></div>
-          <div class="pf"><span class="ck">✓</span> <strong>Réécriture IA des bullet points</strong></div>
-          <div class="pf"><span class="ck">✓</span> Match offres illimité</div>
-          <div class="pf"><span class="ck">✓</span> Export PDF sans watermark</div>
-          <div class="pf off"><span class="ck">✕</span> Historique des CVs</div>
+        <div class="testi-card fade-up">
+          <div class="stars">★★★★★</div>
+          <p class="testi-text">"J'avais déjà essayé CVDesignR. Ça me donnait une liste de problèmes, je ne savais pas
+            quoi faire. CVpass <strong>corrige lui-même</strong> — c'est une autre catégorie."</p>
+          <div class="testi-author">
+            <div class="testi-av">AT</div>
+            <div class="testi-author-info">
+              <div class="testi-name">Antoine T.</div>
+              <div class="testi-role">Développeur web · Bordeaux</div>
+            </div>
+            <div class="score-pill"><span style="color:#dc2626;">Faible</span><span
+                style="color:#6b7280;margin:0 4px;">→</span><span style="color:#16a34a;">Élevé</span></div>
+          </div>
         </div>
-        <button class="btn-full green">Choisir ce Pass</button>
-      </div>
-
-      <div class="price-card fade-up">
-        <div class="price-tier">Recherche Active</div>
-        <div class="price-amount">19<span class="sm">,90€/mois</span></div>
-        <div class="price-desc">Pour une recherche sur plusieurs semaines. Résiliable à tout moment, sans condition.</div>
-        <div class="price-feats">
-          <div class="pf"><span class="ck">✓</span> Tout du Pass 48h</div>
-          <div class="pf"><span class="ck">✓</span> Historique illimité des CVs</div>
-          <div class="pf"><span class="ck">✓</span> Génération de lettres de motivation</div>
-          <div class="pf"><span class="ck">✓</span> Suivi de candidatures</div>
-          <div class="pf"><span class="ck">✓</span> Support prioritaire</div>
-          <div class="pf"><span class="ck">✓</span> Sans engagement</div>
-        </div>
-        <button class="btn-full ghost">Choisir ce Plan</button>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- TÉMOIGNAGES -->
-<section class="testi-section">
-  <div class="container">
-    <div class="fade-up" style="text-align:center">
-      <div class="eyebrow">Témoignages bêta</div>
-      <h2 class="section-title">Ils ont testé CVpass.</h2>
-    </div>
-    <div class="testi-grid">
-      <div class="testi-card fade-up">
-        <div class="stars">★★★★★</div>
-        <p class="testi-text">"Ce qui m'a bluffé c'est que l'outil ne me dit pas juste 'verbe trop faible' — il me réécrit <strong>la phrase entière avec les bons mots</strong>. J'ai eu 3 réponses en une semaine."</p>
-        <div class="testi-author">
-          <div class="testi-av">MC</div>
-          <div><div class="testi-name">Marie C.</div><div class="testi-role">Chef de projet · Lyon</div></div>
-          <div class="score-pill">41 → 89</div>
-        </div>
-      </div>
-      <div class="testi-card fade-up">
-        <div class="stars">★★★★★</div>
-        <p class="testi-text">"J'avais déjà essayé CVDesignR. Ça me donnait une liste de problèmes, je ne savais pas quoi faire. CVpass <strong>corrige lui-même</strong> — c'est une autre catégorie."</p>
-        <div class="testi-author">
-          <div class="testi-av">AT</div>
-          <div><div class="testi-name">Antoine T.</div><div class="testi-role">Développeur web · Bordeaux</div></div>
-          <div class="score-pill">34 → 93</div>
-        </div>
-      </div>
-      <div class="testi-card fade-up">
-        <div class="stars">★★★★★</div>
-        <p class="testi-text">"Le fait que ça intègre les mots-clés de l'offre dans la réécriture c'est génial. Mon CV collait enfin exactement au poste. <strong>Premier entretien 4 jours après.</strong>"</p>
-        <div class="testi-author">
-          <div class="testi-av">SF</div>
-          <div><div class="testi-name">Sophie F.</div><div class="testi-role">Reconversion RH · Paris</div></div>
-          <div class="score-pill">29 → 86</div>
+        <div class="testi-card fade-up">
+          <div class="stars">★★★★★</div>
+          <p class="testi-text">"Le fait que ça intègre les mots-clés de l'offre dans la réécriture c'est génial. Mon CV
+            collait enfin exactement au poste. <strong>Premier entretien 4 jours après.</strong>"</p>
+          <div class="testi-author">
+            <div class="testi-av">SF</div>
+            <div class="testi-author-info">
+              <div class="testi-name">Sophie F.</div>
+              <div class="testi-role">Reconversion RH · Paris</div>
+            </div>
+            <div class="score-pill"><span style="color:#dc2626;">Faible</span><span
+                style="color:#6b7280;margin:0 4px;">→</span><span style="color:#16a34a;">Élevé</span></div>
+          </div>
         </div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- CTA FINAL -->
-<section class="cta-section" id="cta">
-  <div class="container">
-    <div class="cta-box fade-up">
-      <h2>Votre prochain entretien<br>commence ici.</h2>
-      <p>500 accès gratuits disponibles au lancement. Inscrivez-vous maintenant pour être prioritaire.</p>
-      <div class="cta-form">
-        <input type="email" class="input-email" id="cta-email" placeholder="votre@email.fr" />
-        <button id="btn-cta" class="btn btn-green btn-lg" onclick="handleSignup('cta')">Je veux accès →</button>
+  <!-- FAQ -->
+  <section class="faq-section">
+    <div class="container">
+      <div class="fade-up" style="text-align:center">
+        <div class="eyebrow">FAQ</div>
+        <h2 class="section-title">Questions fréquentes</h2>
       </div>
-      <div class="success-msg" id="success-cta">✓ C'est noté — vous serez parmi les premiers prévenus !</div>
-      <p class="cta-note">Gratuit · Sans carte de crédit · Résiliation en 1 clic</p>
+      <div class="faq-list fade-up">
+
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">
+            CVpass stocke-t-il mon CV ?
+            <span class="faq-chevron">▼</span>
+          </button>
+          <div class="faq-a">
+            <div class="faq-a-inner">Non. Votre CV est traité en mémoire et supprimé automatiquement après 24h. Aucune donnée personnelle n'est conservée au-delà de votre session.</div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">
+            Ça marche avec les CVs Canva ?
+            <span class="faq-chevron">▼</span>
+          </button>
+          <div class="faq-a">
+            <div class="faq-a-inner">Oui. CVpass détecte automatiquement si votre CV est au format image et vous guide pour l'exporter correctement.</div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">
+            C'est quoi la différence avec CVDesignR ou CVcrea ?
+            <span class="faq-chevron">▼</span>
+          </button>
+          <div class="faq-a">
+            <div class="faq-a-inner">Ces outils vous donnent un score et une liste de problèmes. CVpass va plus loin : il réécrit automatiquement chaque point faible avec les mots-clés de votre offre précise. Vous n'avez qu'à cliquer Accepter.</div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">
+            Combien de temps ça prend ?
+            <span class="faq-chevron">▼</span>
+          </button>
+          <div class="faq-a">
+            <div class="faq-a-inner">Moins de 5 minutes. Upload du CV, collage de l'offre, validation des suggestions. Votre CV optimisé est prêt à télécharger.</div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">
+            Est-ce que ça marche pour tous les secteurs ?
+            <span class="faq-chevron">▼</span>
+          </button>
+          <div class="faq-a">
+            <div class="faq-a-inner">Oui. L'IA s'adapte à l'offre que vous collez, qu'il s'agisse d'un poste en marketing, informatique, finance, RH ou autre.</div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">
+            La bêta est vraiment gratuite ?
+            <span class="faq-chevron">▼</span>
+          </button>
+          <div class="faq-a">
+            <div class="faq-a-inner">Oui, complètement. Pas de carte de crédit, pas d'engagement. Vous obtenez un accès complet pendant la phase bêta.</div>
+          </div>
+        </div>
+
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<footer>
-  <div class="footer-copy">© 2025 CVpass — Tous droits réservés</div>
-  <div class="footer-links">
-    <a href="#">Confidentialité</a>
-    <a href="#">CGU</a>
-    <a href="#">Contact</a>
-  </div>
-</footer>
+  <!-- CTA FINAL -->
+  <section class="cta-section" id="cta">
+    <div class="container">
+      <div class="cta-box fade-up">
+        <h2>Soyez parmi les premiers.</h2>
+        <p>CVpass ouvre sa bêta prochainement. Inscrivez-vous maintenant pour obtenir un accès gratuit prioritaire dès
+          le lancement. 500 places disponibles — premiers inscrits, premiers servis.</p>
+        <div class="cta-form">
+          <input type="email" class="input-email" id="cta-email" placeholder="votre@email.fr" />
+          <button id="btn-cta" class="btn btn-green btn-lg" onclick="handleSignup('cta')">M'inscrire pour la bêta
+            →</button>
+        </div>
+        <div class="success-msg" id="success-cta">✓ Inscription confirmée ! Vous recevrez un email dès que la bêta ouvre
+          — vous êtes prioritaire.</div>
+        <p class="cta-note">Gratuit · Sans carte de crédit · Sans engagement</p>
+      </div>
+    </div>
+  </section>
 
-<script>
-  // Scroll animations
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry, i) => {
-      if (entry.isIntersecting) {
-        setTimeout(() => entry.target.classList.add('visible'), i * 70);
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.08 });
-  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+  <footer>
+    <div class="footer-copy">© 2025 CVpass — Tous droits réservés</div>
+    <div class="footer-links">
+      <a href="#">Confidentialité</a>
+      <a href="#">CGU</a>
+      <a href="#">Contact</a>
+    </div>
+  </footer>
 
-  // Signup handler — calls our secure serverless function
-  async function handleSignup(source) {
-    const id = source === 'cta' ? 'cta-email' : 'hero-email';
-    const email = document.getElementById(id)?.value?.trim();
-    const successId = 'success-' + (source === 'cta' ? 'cta' : 'hero');
-    const btnId = 'btn-' + (source === 'cta' ? 'cta' : 'hero');
-
-    if (!email || !email.includes('@') || !email.includes('.')) {
-      const input = document.getElementById(id);
-      if (input) {
-        input.style.borderColor = '#dc2626';
-        input.style.boxShadow = '0 0 0 3px rgba(220,38,38,.1)';
-        setTimeout(() => { input.style.borderColor=''; input.style.boxShadow=''; }, 2500);
-      }
-      return;
-    }
-
-    const btn = document.getElementById(btnId);
-    if (btn) { btn.disabled = true; btn.textContent = 'Envoi...'; }
-
-    try {
-      const res = await fetch('/api/subscribe', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email,
-          source: source === 'cta' ? 'CTA Final' : 'Hero'
-        })
+  <script>
+    // Scroll animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 70);
+          observer.unobserve(entry.target);
+        }
       });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.success) {
-        const el = document.getElementById(successId);
-        if (el) el.style.display = 'block';
-        document.getElementById(id).value = '';
-      } else {
-        throw new Error(data.error || 'Erreur lors de l\'inscription.');
-      }
-    } catch (e) {
-      console.error(e);
-      alert('Une erreur est survenue. Veuillez réessayer.');
-    } finally {
-      if (btn) { btn.disabled = false; btn.textContent = source === 'cta' ? 'Je veux accès →' : 'Corriger mon CV gratuitement →'; }
-    }
-  }
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
 
-  document.querySelectorAll('.input-email').forEach(input => {
-    input.addEventListener('keydown', e => { if (e.key === 'Enter') input.nextElementSibling?.click(); });
-  });
-</script>
+    // Signup handler — calls our secure serverless function
+    async function handleSignup(source) {
+      const id = source === 'cta' ? 'cta-email' : 'hero-email';
+      const email = document.getElementById(id)?.value?.trim();
+      const successId = 'success-' + (source === 'cta' ? 'cta' : 'hero');
+      const btnId = 'btn-' + (source === 'cta' ? 'cta' : 'hero');
+
+      if (!email || !email.includes('@') || !email.includes('.')) {
+        const input = document.getElementById(id);
+        if (input) {
+          input.style.borderColor = '#dc2626';
+          input.style.boxShadow = '0 0 0 3px rgba(220,38,38,.1)';
+          setTimeout(() => { input.style.borderColor = ''; input.style.boxShadow = ''; }, 2500);
+        }
+        return;
+      }
+
+      const btn = document.getElementById(btnId);
+      if (btn) { btn.disabled = true; btn.textContent = 'Envoi...'; }
+
+      try {
+        const res = await fetch('/api/subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email,
+            source: source === 'cta' ? 'CTA Final' : 'Hero'
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) {
+          const el = document.getElementById(successId);
+          if (el) el.style.display = 'block';
+          document.getElementById(id).value = '';
+        } else {
+          throw new Error(data.error || 'Erreur lors de l\'inscription.');
+        }
+      } catch (e) {
+        console.error(e);
+        alert('Une erreur est survenue. Veuillez réessayer.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = source === 'cta' ? 'M\'inscrire pour la bêta →' : 'Rejoindre la liste d\'attente →'; }
+      }
+    }
+
+    document.querySelectorAll('.input-email').forEach(input => {
+      input.addEventListener('keydown', e => { if (e.key === 'Enter') input.nextElementSibling?.click(); });
+    });
+
+    // FAQ accordion
+    function toggleFaq(btn) {
+      const item = btn.parentElement;
+      const answer = btn.nextElementSibling;
+      const isOpen = btn.classList.contains('open');
+
+      // Close all open items
+      document.querySelectorAll('.faq-q.open').forEach(q => {
+        q.classList.remove('open');
+        q.nextElementSibling.classList.remove('open');
+      });
+
+      // Open clicked item if it was closed
+      if (!isOpen) {
+        btn.classList.add('open');
+        answer.classList.add('open');
+      }
+    }
+
+    // Social proof counter
+    async function loadCounter() {
+      try {
+        const res = await fetch('/api/count');
+        if (res.ok) {
+          const data = await res.json();
+          if (data.count && data.count > 0) {
+            document.getElementById('counter-value').textContent = data.count.toLocaleString('fr-FR');
+          }
+        }
+      } catch (e) {
+        // fallback text already set in HTML
+      }
+    }
+    loadCounter();
+  </script>
 </body>
+
 </html>
